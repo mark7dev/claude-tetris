@@ -88,6 +88,10 @@ Después abre `http://localhost:8000` en el navegador.
 
 ---
 
+## Records locales
+
+Al cargar aparece una pantalla de inicio con el top 5 y el botón **Jugar**. Al terminar la partida, si la puntuación entra en el top 5 se pide un nombre (máx. 12 caracteres) y se resalta en la tabla. Se guardan en `localStorage` (`tetris-records`, `tetris-stats`) con puntos, líneas y mejor combo (locks consecutivos que limpian líneas). El botón **Borrar records** los elimina.
+
 ## Cómo funciona
 
 El juego se compone de tres archivos que cooperan:

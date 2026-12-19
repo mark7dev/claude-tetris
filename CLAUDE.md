@@ -26,3 +26,7 @@ Three files: `index.html` (canvas `#board` 300x600, HUD, `#next-canvas`, `#overl
 - **Input**: single `keydown` listener using `e.code`. `P` toggles pause. Other keys are ignored while paused or game over.
 
 DOM element ids in `index.html` are looked up by `game.js` at load. Renaming an id breaks it.
+
+## Records
+
+Game no longer auto-starts: load ends with `showStart()` (start overlay, `gameOver=true`); `#restart-btn` ("Jugar"/"Reiniciar") calls `init()`. Records in localStorage `tetris-records` (top 5 `{name,score,lines,bestCombo,date}`) and `tetris-stats` (`bestCombo`,`maxLines`). `combo`/`bestCombo` updated in `clearLines`. Keydown ignores everything when target is `#name-input`.
