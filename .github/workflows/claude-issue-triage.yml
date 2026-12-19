@@ -1,0 +1,74 @@
+name: Claude Issue Triage
+
+on:
+  issues:
+    types: [opened, edited]
+
+concurrency:
+  group: issue-triage-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  triage:
+    # Skip issues opened by bots
+    if: github.event.issue.user.type != 'Bot'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Triage issue with Claude
+        uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: >-
+            --allowedTools "Bash(gh issue view:*),Bash(gh issue edit:*),Bash(gh issue comment:*),Bash(gh label list:*),Bash(gh label create:*),Bash(gh api:*),Read,Grep,Glob"
+          prompt: |
+            Repositorio: ${{ github.repository }}
+            Issue: #${{ github.event.issue.number }}
+            Evento: ${{ github.event.action }}
+
+            Eres un asistente de triage. Analiza el issue y el código de este repo
+            (Tetris en JS vanilla, ver CLAUDE.md), asigna labels y publica un
+            diagnóstico técnico. Responde SIEMPRE en español.
+
+            Pasos:
+            1. Lee el issue: `gh issue view ${{ github.event.issue.number }} --json title,body,labels,comments`.
+            2. Lista labels existentes: `gh label list --limit 100`.
+            3. Elige labels apropiados, preferiblemente de los existentes. Categorías:
+               - Tipo (uno): `bug`, `enhancement`, `question`, `documentation`
+               - Área (si aplica): `gameplay`, `ui`, `rendering`, `input`, `scoring`, `performance`
+               - Prioridad (una): `priority: high`, `priority: medium`, `priority: low`
+               - `needs-info` si falta información para reproducir/entender.
+               Si un label necesario no existe, créalo con `gh label create`.
+               Aplica con `gh issue edit N --add-label "a,b,c"`. No quites labels
+               puestos manualmente por humanos; en evento `edited`, quita solo
+               labels que tú pusiste y que ya no aplican.
+            4. Investiga el código relevante (Read/Grep en game.js, index.html, style.css)
+               para ubicar la causa probable.
+            5. Publica UN comentario de diagnóstico. Si ya existe un comentario tuyo
+               que empiece con `<!-- claude-triage -->`, actualízalo con
+               `gh api -X PATCH repos/${{ github.repository }}/issues/comments/<id> -f body=...`
+               en vez de crear otro. Si no, créalo con `gh issue comment`.
+
+            Formato del comentario (empieza con `<!-- claude-triage -->`):
+
+            ## 🔍 Diagnóstico automático
+            **Resumen:** 1-2 frases.
+            **Tipo / Prioridad:** y por qué.
+            **Causa probable:** con referencias `archivo:línea` (ej. `game.js:123`).
+            **Archivos/funciones afectados:** lista.
+            **Propuesta de solución:** pasos concretos para implementar.
+            **Riesgos / casos borde:** qué verificar.
+            **Información faltante:** preguntas al autor (si aplica).
+
+            Reglas: no modifiques código ni archivos, no cierres el issue, no
+            inventes referencias: si no estás seguro, dilo. Sé conciso.
