@@ -303,17 +303,15 @@ document.addEventListener('keydown', e => {
       if (!collide(current.shape, current.x + 1, current.y)) current.x++;
       break;
     case 'ArrowDown':
-      e.preventDefault();
       softDrop();
       break;
     case 'ArrowUp':
-      e.preventDefault();
-      hardDrop();
+    case 'KeyX':
+      tryRotate();
       break;
     case 'Space':
-    case 'KeyX':
       e.preventDefault();
-      tryRotate();
+      hardDrop();
       break;
   }
   updateHUD();
