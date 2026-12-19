@@ -59,6 +59,12 @@ jobs:
                `gh api -X PATCH repos/${{ github.repository }}/issues/comments/<id> -f body=...`
                en vez de crear otro. Si no, créalo con `gh issue comment`.
 
+            El comentario DEBE estar en Markdown compatible con GitHub (GFM):
+            encabezados `##`, **negritas**, listas con `-` o `1.`, código en línea
+            con backticks, bloques de código con ``` y lenguaje, y referencias
+            a archivos con backticks. Deja una línea en blanco entre bloques.
+            No uses HTML salvo el comentario inicial `<!-- claude-triage -->`.
+
             Formato del comentario (empieza con `<!-- claude-triage -->`):
 
             ## 🔍 Diagnóstico automático
